@@ -1,0 +1,218 @@
+export type Locale = 'en' | 'te';
+
+export function isValidLocale(val: string | undefined | null): val is Locale {
+  return val === 'en' || val === 'te';
+}
+
+export function localePath(locale: Locale, path: string): string {
+  const clean = path.startsWith('/') ? path : `/${path}`;
+  if (locale === 'te') {
+    return clean === '/' ? '/te' : `/te${clean}`;
+  }
+  return clean;
+}
+
+export const dictionary = {
+  en: {
+    brandName: 'CRK LAW CHAMBERS',
+    brandShort: 'CRK',
+    location: 'Vijayawada, Andhra Pradesh, India',
+    concept: 'The Architecture of Law',
+    nav: {
+      home: 'Home',
+      chambers: 'The Chambers',
+      advocates: 'Advocates',
+      practiceAreas: 'Areas of Practice',
+      insights: 'Legal Insights',
+      resources: 'Resources',
+      contact: 'Contact',
+      clientLogin: 'Client Login',
+      search: 'Search',
+      menu: 'Menu',
+      close: 'Close',
+      backToTop: 'Back to Top',
+      courtDirectory: 'Court Directory',
+      legalLibrary: 'Legal Library',
+      legalUpdates: 'Legal Updates',
+    },
+    disclaimer: {
+      heading: 'Regulatory Notice & Acknowledgement',
+      subheading: 'Bar Council of India Rules — Rule 36',
+      continueLabel: 'Continue to Website',
+      exitLabel: 'Exit',
+      footerNotice:
+        'Informational website pursuant to Rule 36 of the Bar Council of India Rules. Accessing this website does not create an advocate-client relationship.',
+    },
+    hero: {
+      eyebrow: 'Vijayawada · Andhra Pradesh · India',
+      titleLine1: 'CRK',
+      titleLine2: 'LAW CHAMBERS',
+      subtitle:
+        'An independent legal chambers in Vijayawada structured around procedural rigour, statutory clarity, and client confidentiality.',
+      ctaChambers: 'About the Chambers',
+      ctaPractice: 'Areas of Practice',
+      scrollLabel: 'Scroll to explore',
+    },
+    sections: {
+      chambersNum: '01',
+      chambersEyebrow: 'The Chambers',
+      chambersTitle: 'Institutional Structure & Professional Standing',
+      practiceNum: '02',
+      practiceEyebrow: 'Areas of Practice',
+      practiceTitle: 'Configurable Scope of Legal Representation',
+      practiceNote:
+        'Categories below reflect configurable practice records. Only areas actively practised and verified by an enrolled advocate are published publicly.',
+      advocateNum: '03',
+      advocateEyebrow: 'Advocate Particulars',
+      advocateTitle: 'Verified Enrolment & Qualifications',
+      insightsNum: '04',
+      insightsEyebrow: 'CRK Legal Journal',
+      insightsTitle: 'Educational Legal Publications',
+      resourcesNum: '05',
+      resourcesEyebrow: 'Official Legal Sources',
+      resourcesTitle: 'Statutory & Judicial Directory',
+      resourcesDisclaimer:
+        'External links lead to official governmental and judicial portals. CRK Law Chambers is an independent chambers and is not affiliated with any government or judicial body.',
+      clientNum: '06',
+      clientEyebrow: 'Private Client Portal',
+      clientTitle: 'Authorised Client Access',
+      clientDesc:
+        'Existing clients authorised by the chambers may sign in to inspect verified case updates, hearing schedules, encrypted documents, and confidential communications.',
+      clientButton: 'Access Client Portal',
+      contactNum: '07',
+      contactEyebrow: 'Chambers Office',
+      contactTitle: 'Vijayawada Chambers & Correspondence',
+    },
+    labels: {
+      fullName: 'Full Name',
+      designation: 'Professional Designation',
+      academicQual: 'Academic Qualifications',
+      profQual: 'Professional Qualifications',
+      enrolmentNo: 'Enrolment Number',
+      enrolmentDate: 'Date of Enrolment',
+      originalCouncil: 'Original State Bar Council',
+      currentCouncil: 'Current State Bar Council',
+      barAssociation: 'Bar Association Membership',
+      verifiedAreas: 'Verified Areas of Practice',
+      contactDetails: 'Approved Contact Information',
+      externalLink: 'External Official Portal',
+      viewAll: 'View Full Directory',
+      readMore: 'Examine Particulars',
+      officeAddress: 'Office Address',
+      telephone: 'Telephone',
+      email: 'Electronic Mail',
+      officeHours: 'Chambers Hours',
+      privacyPolicy: 'Privacy Policy',
+      websiteDisclaimer: 'Website Disclaimer',
+      termsOfUse: 'Terms of Use',
+      adminPortal: 'Chambers Administration',
+      copyright: 'All rights reserved.',
+      noPublishedArticles:
+        'Editorial templates are currently undergoing qualified advocate review for statutory currency and Bar Council compliance prior to public release.',
+      educationalOnly:
+        'Educational Resource Only — Not Legal Advice. Subject to ongoing statutory amendment.',
+      searchPlaceholder: 'Search practice areas, resources, courts, or legal guides...',
+    },
+  },
+  te: {
+    brandName: 'సిఆర్‌కె లా ఛాంబర్స్',
+    brandShort: 'CRK',
+    location: 'విజయవాడ, ఆంధ్రప్రదేశ్, భారతదేశం',
+    concept: 'న్యాయ నిర్మాణ శాస్త్రం',
+    nav: {
+      home: 'హోమ్',
+      chambers: 'ఛాంబర్స్ వివరాలు',
+      advocates: 'న్యాయవాదులు',
+      practiceAreas: 'న్యాయ సేవా రంగాలు',
+      insights: 'న్యాయ వ్యాసాలు',
+      resources: 'న్యాయ వనరులు',
+      contact: 'సంప్రదింపులు',
+      clientLogin: 'క్లయింట్ లాగిన్',
+      search: 'వెతకండి',
+      menu: 'మెనూ',
+      close: 'మూసివేయండి',
+      backToTop: 'పైకి వెళ్ళండి',
+      courtDirectory: 'న్యాయస్థానాల డైరెక్టరీ',
+      legalLibrary: 'న్యాయ గ్రంథాలయం',
+      legalUpdates: 'న్యాయ నవీకరణలు',
+    },
+    disclaimer: {
+      heading: 'నియంత్రణ నోటీసు మరియు అంగీకారం',
+      subheading: 'భారత బార్ కౌన్సిల్ నియమాలు — నియమం 36',
+      continueLabel: 'వెబ్‌సైట్‌లోకి కొనసాగండి',
+      exitLabel: 'నిష్క్రమించండి',
+      footerNotice:
+        'భారత బార్ కౌన్సిల్ నియమం 36 ప్రకారం సమాచార ప్రయోజనాల కోసం మాత్రమే రూపొందించబడిన వెబ్‌సైట్. ఈ వెబ్‌సైట్‌ను సందర్శించడం వలన న్యాయవాది-క్లయింట్ సంబంధం ఏర్పడదు.',
+    },
+    hero: {
+      eyebrow: 'విజయవాడ · ఆంధ్రప్రదేశ్ · భారతదేశం',
+      titleLine1: 'CRK',
+      titleLine2: 'లా ఛాంబర్స్',
+      subtitle:
+        'విజయవాడలో ప్రక్రియాత్మక ఖచ్చితత్వం, చట్టబద్ధమైన స్పష్టత మరియు క్లయింట్ గోప్యతపై ఆధారపడిన స్వతంత్ర న్యాయ ఛాంబర్స్.',
+      ctaChambers: 'ఛాంబర్స్ గురించి',
+      ctaPractice: 'న్యాయ సేవా రంగాలు',
+      scrollLabel: 'క్రిందికి స్క్రోల్ చేయండి',
+    },
+    sections: {
+      chambersNum: '01',
+      chambersEyebrow: 'ఛాంబర్స్ పరిచయం',
+      chambersTitle: 'సంస్థాగత నిర్మాణం మరియు వృత్తిపరమైన వివరాలు',
+      practiceNum: '02',
+      practiceEyebrow: 'న్యాయ సేవా రంగాలు',
+      practiceTitle: 'ధృవీకరించబడిన న్యాయ ప్రాతినిధ్య విభాగాలు',
+      practiceNote:
+        'క్రింది విభాగాలు నిర్వహించదగిన రికార్డులుగా ఉంటాయి. నమోదైన న్యాయవాది ద్వారా చురుకుగా నిర్వహించబడే మరియు ధృవీకరించబడిన రంగాలు మాత్రమే బహిరంగంగా ప్రచురించబడతాయి.',
+      advocateNum: '03',
+      advocateEyebrow: 'న్యాయవాది వివరాలు',
+      advocateTitle: 'ధృవీకరించబడిన నమోదు మరియు అర్హతలు',
+      insightsNum: '04',
+      insightsEyebrow: 'సిఆర్‌కె న్యాయ పత్రిక',
+      insightsTitle: 'విద్యాపరమైన న్యాయ ప్రచురణలు',
+      resourcesNum: '05',
+      resourcesEyebrow: 'అధికారిక న్యాయ వనరులు',
+      resourcesTitle: 'చట్టపరమైన మరియు న్యాయస్థాన డైరెక్టరీ',
+      resourcesDisclaimer:
+        'బాహ్య లింకులు అధికారిక ప్రభుత్వ మరియు న్యాయస్థాన పోర్టల్‌లకు దారితీస్తాయి. సిఆర్‌కె లా ఛాంబర్స్ ఒక స్వతంత్ర సంస్థ మరియు ఏ ప్రభుత్వ సంస్థతోనూ అనుబంధించబడలేదు.',
+      clientNum: '06',
+      clientEyebrow: 'ప్రైవేట్ క్లయింట్ పోర్టల్',
+      clientTitle: 'అధీకృత క్లయింట్ ప్రవేశం',
+      clientDesc:
+        'ఛాంబర్స్ ద్వారా అధికారం పొందిన ప్రస్తుత క్లయింట్లు ధృవీకరించబడిన కేసు నవీకరణలు, విచారణ తేదీలు, ఎన్‌క్రిప్టెడ్ పత్రాలు మరియు గోప్యమైన సందేశాలను వీక్షించడానికి లాగిన్ కావచ్చు.',
+      clientButton: 'క్లయింట్ పోర్టల్‌లోకి ప్రవేశించండి',
+      contactNum: '07',
+      contactEyebrow: 'ఛాంబర్స్ కార్యాలయం',
+      contactTitle: 'విజయవాడ ఛాంబర్స్ మరియు చిరునామా',
+    },
+    labels: {
+      fullName: 'పూర్తి పేరు',
+      designation: 'వృత్తిపరమైన హోదా',
+      academicQual: 'విద్యార్హతలు',
+      profQual: 'వృత్తిపరమైన అర్హతలు',
+      enrolmentNo: 'నమోదు సంఖ్య',
+      enrolmentDate: 'నమోదు తేదీ',
+      originalCouncil: 'మొదటి రాష్ట్ర బార్ కౌన్సిల్',
+      currentCouncil: 'ప్రస్తుత రాష్ట్ర బార్ కౌన్సిల్',
+      barAssociation: 'బార్ అసోసియేషన్ సభ్యత్వం',
+      verifiedAreas: 'ధృవీకరించబడిన న్యాయ సేవా రంగాలు',
+      contactDetails: 'ఆమోదించబడిన సంప్రదింపు వివరాలు',
+      externalLink: 'బాహ్య అధికారిక పోర్టల్',
+      viewAll: 'పూర్తి డైరెక్టరీని చూడండి',
+      readMore: 'వివరాలు పరిశీలించండి',
+      officeAddress: 'కార్యాలయ చిరునామా',
+      telephone: 'టెలిఫోన్',
+      email: 'ఇమెయిల్',
+      officeHours: 'కార్యాలయ వేళలు',
+      privacyPolicy: 'గోప్యతా విధానం',
+      websiteDisclaimer: 'వెబ్‌సైట్ నిరాకరణ',
+      termsOfUse: 'వినియోగ నిబంధనలు',
+      adminPortal: 'ఛాంబర్స్ నిర్వహణ',
+      copyright: 'అన్ని హక్కులు ప్రత్యేకించబడినవి.',
+      noPublishedArticles:
+        'ప్రస్తుతం ఉన్న న్యాయ వ్యాస నమూనాలు బహిరంగ ప్రచురణకు ముందు అర్హత కలిగిన న్యాయవాది సమీక్ష మరియు నియంత్రణ ఆమోదం కోసం పరిశీలనలో ఉన్నాయి.',
+      educationalOnly:
+        'విద్యాపరమైన సమాచారం మాత్రమే — న్యాయ సలహా కాదు.',
+      searchPlaceholder: 'న్యాయ రంగాలు, వనరులు, కోర్టులు లేదా మార్గదర్శకాలను వెతకండి...',
+    },
+  },
+} as const;

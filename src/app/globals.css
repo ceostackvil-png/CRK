@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-ivory: #f8f7f4;
+  --bg-warm: #f0ede8;
+  --bg-white: #ffffff;
+  --bg-plum: #21152f;
+  --bg-obsidian: #101014;
+  --accent-purple: #7442b5;
+  --accent-lavender: #dcd2eb;
+  --text-charcoal: #45434a;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  background-color: #f8f7f4;
+  color: #101014;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  overflow-x: hidden;
+  background-color: #f8f7f4;
+  color: #101014;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+/* Editorial selection highlight */
+::selection {
+  background-color: #7442b5;
+  color: #ffffff;
+}
+
+/* Accessible focus outline */
+:focus-visible {
+  outline: 2px solid #7442b5;
+  outline-offset: 3px;
+}
+
+/* Animated underline link */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1px;
+  background-color: #7442b5;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Telugu typography legibility tuning */
+[lang="te"] {
+  font-family: var(--font-noto-telugu), var(--font-manrope), sans-serif;
+  line-height: 1.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

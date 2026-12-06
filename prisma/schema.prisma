@@ -1,0 +1,437 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADVOCATE
+  LEGAL_STAFF
+  CONTENT_EDITOR
+  CLIENT
+}
+
+enum PublicationStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  ARCHIVED
+}
+
+enum CaseStatus {
+  ACTIVE
+  HEARING_SCHEDULED
+  ARGUMENT_STAGE
+  JUDGMENT_RESERVED
+  DISPOSED
+  ON_HOLD
+}
+
+enum DocumentCategory {
+  PLEADING
+  ORDER
+  EVIDENCE
+  CORRESPONDENCE
+  NOTICE
+  CONTRACT
+  OTHER
+}
+
+enum ResourceCategory {
+  COURT
+  STATUTE
+  LEGAL_AID
+  JUDGMENT_PORTAL
+  CHAMBER_GUIDE
+}
+
+model User {
+  id                     String           @id @default(cuid())
+  email                  String           @unique
+  name                   String
+  phone                  String?
+  passwordHash           String
+  role                   UserRole         @default(CLIENT)
+  isActive               Boolean          @default(true)
+  mfaEnabled             Boolean          @default(false)
+  mfaSecretEnc           String?
+  lastLoginAt            DateTime?
+  failedLoginAttempts    Int              @default(0)
+  lockedUntil            DateTime?
+  passwordResetToken     String?
+  passwordResetExpiresAt DateTime?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+
+  sessions               Session[]
+  auditLogs              AuditLog[]
+  clientProfile          ClientProfile?
+  advocateProfile        Advocate?        @relation("AdvocateUser")
+  authoredArticles       LegalArticle[]   @relation("ArticleAuthor")
+  caseUpdates            CaseUpdate[]
+  uploadedDocuments      Document[]
+  sentMessages           Message[]
+  notifications          Notification[]
+}
+
+model Session {
+  id          String   @id @default(cuid())
+  userId      String
+  tokenHash   String   @unique
+  ipAddress   String?
+  userAgent   String?
+  mfaVerified Boolean  @default(false)
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String?
+  action       String
+  resourceType String
+  resourceId   String?
+  details      Json?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+
+  actor        User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([resourceType, resourceId])
+  @@index([createdAt])
+}
+
+model ChambersConfig {
+  id                 String            @id @default("default")
+  brandName          String            @default("CRK LAW CHAMBERS")
+  brandConceptEn     String            @default("The Architecture of Law")
+  brandConceptTe     String            @default("న్యాయ నిర్మాణ శాస్త్రం")
+  officeAddressEn    String
+  officeAddressTe    String
+  city               String            @default("Vijayawada")
+  state              String            @default("Andhra Pradesh")
+  country            String            @default("India")
+  telephone          String
+  email              String
+  officeHoursEn      String
+  officeHoursTe      String
+  mapEmbedUrl        String?
+  mapApproved        Boolean           @default(false)
+  disclaimerEn       String
+  disclaimerTe       String
+  googleVerification String?
+  bingVerification   String?
+  complianceStatus   PublicationStatus @default(DRAFT)
+  approvedById       String?
+  approvedAt         DateTime?
+  updatedAt          DateTime          @updatedAt
+}
+
+model Advocate {
+  id                           String            @id @default(cuid())
+  slug                         String            @unique
+  fullNameEn                   String
+  fullNameTe                   String
+  designationEn                String
+  designationTe                String
+  academicQualificationsEn     String
+  academicQualificationsTe     String
+  professionalQualificationsEn String
+  professionalQualificationsTe String
+  enrolmentNumber              String
+  enrolmentDate                String
+  originalBarCouncilEn         String
+  originalBarCouncilTe         String
+  currentBarCouncilEn          String
+  currentBarCouncilTe          String
+  barAssociationEn             String
+  barAssociationTe             String
+  verifiedPracticeAreas        Json
+  contactInfoEn                String
+  contactInfoTe                String
+  portraitUrl                  String?
+  portraitApproved             Boolean           @default(false)
+  bioSummaryEn                 String
+  bioSummaryTe                 String
+  publicationStatus            PublicationStatus @default(DRAFT)
+  isPrimary                    Boolean           @default(false)
+  displayOrder                 Int               @default(1)
+  userId                       String?           @unique
+  approvedById                 String?
+  approvedAt                   DateTime?
+  createdAt                    DateTime          @default(now())
+  updatedAt                    DateTime          @updatedAt
+
+  user                         User?             @relation("AdvocateUser", fields: [userId], references: [id], onDelete: SetNull)
+  assignedCases                Case[]
+}
+
+model PracticeArea {
+  id                 String            @id @default(cuid())
+  slug               String            @unique
+  code               String
+  titleEn            String
+  titleTe            String
+  summaryEn          String
+  summaryTe          String
+  descriptionEn      String
+  descriptionTe      String
+  imageUrl           String
+  isVerifiedPractice Boolean           @default(false)
+  publicationStatus  PublicationStatus @default(DRAFT)
+  displayOrder       Int               @default(1)
+  seoTitleEn         String?
+  seoTitleTe         String?
+  seoDescEn          String?
+  seoDescTe          String?
+  approvedById       String?
+  approvedAt         DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([publicationStatus, displayOrder])
+}
+
+model LegalArticle {
+  id                   String            @id @default(cuid())
+  slug                 String            @unique
+  category             String
+  titleEn              String
+  titleTe              String
+  excerptEn            String
+  excerptTe            String
+  contentEn            String
+  contentTe            String
+  tableOfContentsEn    Json
+  tableOfContentsTe    Json
+  officialReferences   Json
+  relatedResourceSlugs Json
+  authorId             String?
+  authorNameDisplay    String
+  publicationStatus    PublicationStatus @default(DRAFT)
+  publishedAt          DateTime?
+  lastUpdatedAt        DateTime          @default(now())
+  seoTitleEn           String?
+  seoTitleTe           String?
+  seoDescEn            String?
+  seoDescTe            String?
+  isFeatured           Boolean           @default(false)
+  readingTimeMin       Int               @default(6)
+  approvedById         String?
+  approvedAt           DateTime?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  author               User?             @relation("ArticleAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([publicationStatus, publishedAt])
+  @@index([category])
+}
+
+model LegalResource {
+  id                String            @id @default(cuid())
+  slug              String            @unique
+  category          ResourceCategory
+  titleEn           String
+  titleTe           String
+  descriptionEn     String
+  descriptionTe     String
+  externalUrl       String?
+  isExternal        Boolean           @default(true)
+  publicationStatus PublicationStatus @default(DRAFT)
+  displayOrder      Int               @default(1)
+  approvedById      String?
+  approvedAt        DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+model PageContent {
+  id                String            @id @default(cuid())
+  routeKey          String
+  locale            String
+  title             String
+  subtitle          String?
+  bodyJson          Json
+  seoTitle          String
+  seoDescription    String
+  publicationStatus PublicationStatus @default(DRAFT)
+  approvedById      String?
+  approvedAt        DateTime?
+  updatedAt         DateTime          @updatedAt
+
+  @@unique([routeKey, locale])
+}
+
+model ClientProfile {
+  id               String          @id @default(cuid())
+  userId           String          @unique
+  clientCode       String          @unique
+  organizationName String?
+  contactAddress   String?
+  isDemoData       Boolean         @default(false)
+  notes            String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cases            Case[]
+  messageThreads   MessageThread[]
+}
+
+model Case {
+  id                 String          @id @default(cuid())
+  caseReference      String          @unique
+  caseTitle          String
+  courtName          String
+  courtLocation      String          @default("Vijayawada, Andhra Pradesh")
+  caseType           String
+  status             CaseStatus      @default(ACTIVE)
+  filingDate         DateTime?
+  nextHearingDate    DateTime?
+  clientId           String
+  assignedAdvocateId String?
+  summary            String
+  isVerifiedByStaff  Boolean         @default(false)
+  isDemoData         Boolean         @default(false)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  client             ClientProfile   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  assignedAdvocate   Advocate?       @relation(fields: [assignedAdvocateId], references: [id], onDelete: SetNull)
+  updates            CaseUpdate[]
+  hearings           Hearing[]
+  documents          Document[]
+  messageThreads     MessageThread[]
+
+  @@index([clientId])
+  @@index([assignedAdvocateId])
+  @@index([nextHearingDate])
+}
+
+model CaseUpdate {
+  id                String   @id @default(cuid())
+  caseId            String
+  authorId          String?
+  title             String
+  description       String
+  updateDate        DateTime @default(now())
+  isVerifiedByStaff Boolean  @default(false)
+  isClientVisible   Boolean  @default(true)
+  createdAt         DateTime @default(now())
+
+  case              Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  author            User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([caseId, updateDate])
+}
+
+model Hearing {
+  id                  String    @id @default(cuid())
+  caseId              String
+  hearingDate         DateTime
+  courtRoom           String?
+  bench               String?
+  purpose             String
+  outcome             String?
+  reminderSent        Boolean   @default(false)
+  reminderScheduledAt DateTime?
+  createdById         String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  case                Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([hearingDate])
+  @@index([caseId])
+}
+
+model Document {
+  id              String            @id @default(cuid())
+  caseId          String
+  uploadedById    String?
+  title           String
+  category        DocumentCategory  @default(OTHER)
+  storageKey      String
+  mimeType        String
+  fileSize        Int
+  currentVersion  Int               @default(1)
+  isClientVisible Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  case            Case              @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  uploadedBy      User?             @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  versions        DocumentVersion[]
+
+  @@index([caseId])
+}
+
+model DocumentVersion {
+  id             String   @id @default(cuid())
+  documentId     String
+  versionNumber  Int
+  storageKey     String
+  fileSize       Int
+  checksumSha256 String
+  uploadedById   String?
+  changeNote     String?
+  createdAt      DateTime @default(now())
+
+  document       Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, versionNumber])
+}
+
+model MessageThread {
+  id        String        @id @default(cuid())
+  caseId    String?
+  clientId  String
+  subject   String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  case      Case?         @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  client    ClientProfile @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  messages  Message[]
+}
+
+model Message {
+  id             String        @id @default(cuid())
+  threadId       String
+  senderId       String?
+  body           String
+  isReadByClient Boolean       @default(false)
+  isReadByStaff  Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+
+  thread         MessageThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender         User?         @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@index([threadId, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  type      String   @default("SYSTEM")
+  linkUrl   String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+}
